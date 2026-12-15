@@ -1,0 +1,34 @@
+---
+- name: Настройка Nginx
+  hosts: webservers
+  gather_facts: true
+  become: true
+
+  vars:
+    root_dir: /var/www/html
+
+  tasks:
+    - name: Проверка системного имени
+      ansible.builtin.debug:
+        msg: "Алиас в inventory: {{ inventory_hostname }} | Системное имя: {{ ansible_facts['hostname'] }}"
+
+    - name: Установка Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Копирование главной страницы
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Запуск и включение Nginx в автозагрузку
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
